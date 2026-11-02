@@ -1,0 +1,4 @@
+transaction_id,date,sender,receiver,amount,description
+TXN-001,2026-09-09,ACCT-TEST-001,ACCT-TEST-002,25000,Fictional transfer
+TXN-002,2026-09-10,ACCT-TEST-002,ACCT-TEST-003,18000,Fictional transfer
+TXN-003,2026-09-11,ACCT-TEST-001,ACCT-TEST-003,7500,Fictional payment

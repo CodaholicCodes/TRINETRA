@@ -1,0 +1,97 @@
+import { CaseRecord } from "./CreateCaseModal";
+
+export const INITIAL_CASES: CaseRecord[] = [
+  {
+    id: "case_01",
+    caseNumber: "CIB-2026-CR-0842",
+    firReference: "FIR-402/2026 Special Cell, New Delhi",
+    title: "Operation HawalaNet - Cross-Border Cyber Syndicate",
+    category: "Financial Fraud",
+    threatLevel: "Critical",
+    status: "Under Investigation",
+    legalSections:
+      "BNS Sec 318(4) [Cheating], BNS Sec 111 [Organized Crime], IT Act Sec 66D, PMLA Sec 3",
+    leadOfficer: "ACP Vikramaditya Rathore",
+    department: "Special Cyber & Financial Operations Wing",
+    incidentBrief:
+      "Syndicate operating multi-layered dummy current accounts across Delhi NCR and Mumbai routing ₹42 Crores through offshore crypto exchanges and informal hawala networks. Cross-matched with CDR cell tower hits in Nehru Place and Dubai IP addresses.",
+    targetSuspects: "Rajesh 'Golden' Sharma, Vikram Malhotra, Ananya Sen, Tariq Aziz",
+    createdAt: "Sep 18, 2026",
+  },
+  {
+    id: "case_02",
+    caseNumber: "CIB-2026-CR-0791",
+    firReference: "FIR-188/2026 Cyber Crime PS, Cyberabad",
+    title: "Operation DarkToken - Fake Crypto Arbitrage Ring",
+    category: "Cyber Crime",
+    threatLevel: "High",
+    status: "AI Processing",
+    legalSections: "BNS Sec 318(4), IT Act Sec 43, IT Act Sec 66C",
+    leadOfficer: "DSP Neha Sengupta",
+    department: "Cyber Crime Division",
+    incidentBrief:
+      "Victims coerced into synthetic trading apps promising 300% monthly yield. Fund flows indicate immediate conversion to USDT on non-KYC decentralized liquidity pools.",
+    targetSuspects: "Karan 'Crypto' Oberoi, Sunny Merchant, Apex FinTech LLC",
+    createdAt: "Sep 19, 2026",
+  },
+  {
+    id: "case_03",
+    caseNumber: "CIB-2026-CR-0683",
+    firReference: "FIR-312/2026 EOW, Mumbai",
+    title: "Operation GhostSIM - Illegal VoIP & SIM Box Farm",
+    category: "Organized Crime",
+    threatLevel: "Elevated",
+    status: "Ready for Charge Sheet",
+    legalSections: "Indian Telegraph Act Sec 20, BNS Sec 319, IT Act Sec 66",
+    leadOfficer: "Inspector Devendra Patil",
+    department: "Economic Offenses & Telecom Crime",
+    incidentBrief:
+      "Raid at Thane warehouse seized 42 GSM SIM boxes with over 1,800 forged pre-activated SIM cards used to mask international extortion and phishing calls as domestic calls.",
+    targetSuspects: "Mohsin Khan, Rahul Tiwari",
+    createdAt: "Sep 14, 2026",
+  },
+  {
+    id: "case_04",
+    caseNumber: "CIB-2026-CR-0544",
+    firReference: "FIR-99/2026 Narcotics Control Bureau Unit 4",
+    title: "Project BlueSky - Synthetic Contraband Logistics",
+    category: "Narcotics",
+    threatLevel: "Critical",
+    status: "Under Investigation",
+    legalSections: "NDPS Act Sec 21, NDPS Act Sec 29, BNS Sec 111",
+    leadOfficer: "Superintendent R. K. Nambiar",
+    department: "Special Operations Group",
+    incidentBrief:
+      "Maritime container interception at Nhava Sheva. CDR cell triangulation linked courier drivers to encrypted messaging endpoints based out of Southeast Asia.",
+    targetSuspects: "Harpreet 'Harry' Brar, Lin Chen, Capt. S. Nair",
+    createdAt: "Sep 10, 2026",
+  },
+  {
+    id: "case_05",
+    caseNumber: "CIB-2026-CR-0419",
+    firReference: "FIR-64/2026 Central Crime Station, Bengaluru",
+    title: "FIR-64/2026 - State Infrastructure Ransomware Incident",
+    category: "Cyber Crime",
+    threatLevel: "High",
+    status: "Evidence Ingestion",
+    legalSections: "IT Act Sec 66F [Cyber Terrorism], BNS Sec 324",
+    leadOfficer: "ACP Siddharth Roy",
+    department: "Critical Infrastructure Defense Team",
+    incidentBrief:
+      "Municipal water SCADA server hit with LockBit variant. Memory dumps and firewall packet captures show C2 beacons directed to bulletproof hosting IP ranges in Eastern Europe.",
+    targetSuspects: "Threat Actor Group 'SpectreUnit'",
+    createdAt: "Sep 21, 2026",
+  },
+];
+
+export const MOCK_TELEMETRY = {
+  activeCases: 18,
+  criticalThreats: 4,
+  ingestedEvidenceFiles: 142,
+  extractedEntities: 1840,
+  neo4jRelationships: 4920,
+  clusterStatus: "ONLINE",
+  neo4jUri: "bolt://127.0.0.1:7687",
+  activeOfficers: 26,
+  threatIndex: "ELEVATED (LEVEL 3)",
+};

@@ -1,0 +1,192 @@
+// use prisma-8
+types {
+  Embedding = pgvector.Vector(4)
+}
+
+model Users {
+  id            Int            @id(map: "user_pkey") @default(autoincrement())
+  badgeNo       String?        @map("badge_no")
+  clerkId       String?        @unique(map: "users_clerk_id_key") @map("clerk_id")
+  department    String?
+  email         String         @unique(map: "user_email_key")
+  name          String?
+  role          String?
+  cases         Cases[]
+  conversations Conversation[]
+
+  @@map("users")
+}
+
+model Cases {
+  id             Int                 @id(map: "cases_pkey") @default(autoincrement())
+  caseNumber     String              @unique(map: "cases_caseNumber_key")
+  category       String
+  createdAt      TimestamptzTemporal
+  createdById    Int
+  department     String?
+  firReference   String?
+  incidentBrief  String?
+  leadOfficer    String?
+  legalSections  String?
+  status         String
+  targetSuspects String?
+  threatLevel    String
+  title          String
+  updatedAt      TimestamptzTemporal
+  evidences      Evidences[]
+  conversations  Conversation[]
+  createdBy      Users               @relation(fields: [createdById], references: [id], map: "cases_createdById_fkey")
+
+  @@index([createdById], name: "cases_createdById_idx")
+  @@check(expression: sql`(status = ANY (ARRAY['OPEN'::text, 'IN_PROGRESS'::text, 'CLOSED'::text, 'REOPENED'::text]))`, map: "cases_status_check_2ceb4879")
+  @@check(expression: sql`("threatLevel" = ANY (ARRAY['LOW'::text, 'MEDIUM'::text, 'HIGH'::text, 'CRITICAL'::text]))`, map: "cases_threatLevel_check_cc84a8fa")
+  @@map("cases")
+}
+
+model Entity {
+  id                        Int                 @id(map: "entity_pkey") @default(autoincrement())
+  confidence                Float?
+  createdAt                 TimestamptzTemporal
+  endOffset                 Int?
+  normalizedText            String?
+  startOffset               Int?
+  text                      String
+  _type                     String              @map("type")
+  updatedAt                 TimestamptzTemporal
+  entityMentions            EntityMention[]
+  relationships             Relationship[]      @relation(name: "relationship_sourceEntityId_fkey")
+  relationshipsRelationship Relationship[]      @relation(name: "relationship_targetEntityId_fkey")
+
+  @@map("entity")
+}
+
+model Evidences {
+  id                 Int                 @id(map: "evidences_pkey") @default(autoincrement())
+  caseId             Int                 @map("case_id")
+  createdAt          TimestamptzTemporal
+  description        String?
+  evidenceType       String?
+  fileName           String
+  fileType           String
+  fileUrl            String
+  processingStatus   String
+  updatedAt          TimestamptzTemporal
+  entityMentions     EntityMention[]
+  extractedDocuments ExtractedDocuments?
+  relationships      Relationship[]
+  case               Cases               @relation(fields: [caseId], references: [id], map: "evidences_case_id_fkey")
+
+  @@index([caseId], name: "evidences_case_id_idx")
+  @@check(expression: sql`("processingStatus" = ANY (ARRAY['PENDING'::text, 'PROCESSING'::text, 'PROCESSED'::text, 'ERROR'::text]))`, map: "evidences_processingStatus_check_14f7729a")
+  @@map("evidences")
+}
+
+model EntityMention {
+  id          Int                 @id(map: "entityMention_pkey") @default(autoincrement())
+  confidence  Float?
+  createdAt   TimestamptzTemporal
+  endOffset   Int?
+  entityId    Int
+  evidenceId  Int
+  pageNumber  Int?
+  startOffset Int?
+  text        String
+  entity      Entity              @relation(fields: [entityId], references: [id], map: "entityMention_entityId_fkey")
+  evidence    Evidences           @relation(fields: [evidenceId], references: [id], map: "entityMention_evidenceId_fkey")
+
+  @@index([entityId], name: "entityMention_entityId_idx")
+  @@index([evidenceId], name: "entityMention_evidenceId_idx")
+  @@map("entityMention")
+}
+
+model EvidenceChunks {
+  id         BigInt                       @id(map: "evidence_chunks_pkey") @default(autoincrement())
+  caseId     Int                          @map("case_id")
+  evidenceId Int                          @map("evidence_id")
+  chunkIndex Int                          @map("chunk_index")
+  content    String
+  embedding  pgvector.Vector(length: 768)
+  createdAt  TimestamptzTemporal?         @default(now()) @map("created_at")
+
+  @@unique([evidenceId, chunkIndex], map: "evidence_chunks_evidence_id_chunk_index_key")
+  @@map("evidence_chunks")
+}
+
+model ExtractedDocuments {
+  id            Int                 @id(map: "extractedDocuments_pkey") @default(autoincrement())
+  createdAt     TimestamptzTemporal
+  evidenceId    Int                 @unique(map: "extractedDocuments_evidenceId_key")
+  extractedText String
+  updatedAt     TimestamptzTemporal
+  evidence      Evidences           @relation(fields: [evidenceId], references: [id], onDelete: Cascade, map: "extractedDocuments_evidenceId_fkey")
+
+  @@map("extractedDocuments")
+}
+
+model Relationship {
+  id             Int                 @id(map: "relationship_pkey") @default(autoincrement())
+  confidence     Float?
+  createdAt      TimestamptzTemporal
+  evidenceId     Int
+  metadata       Json?
+  sourceEntityId Int
+  targetEntityId Int
+  _type          String              @map("type")
+  updatedAt      TimestamptzTemporal
+  evidence       Evidences           @relation(fields: [evidenceId], references: [id], map: "relationship_evidenceId_fkey")
+  sourceEntity   Entity              @relation(name: "relationship_sourceEntityId_fkey", fields: [sourceEntityId], references: [id], map: "relationship_sourceEntityId_fkey")
+  targetEntity   Entity              @relation(name: "relationship_targetEntityId_fkey", fields: [targetEntityId], references: [id], map: "relationship_targetEntityId_fkey")
+
+  @@index([evidenceId], name: "relationship_evidenceId_idx")
+  @@index([sourceEntityId], name: "relationship_sourceEntityId_idx")
+  @@index([targetEntityId], name: "relationship_targetEntityId_idx")
+  @@index([_type], name: "relationship_type_idx")
+  @@map("relationship")
+}
+
+model VectorTest {
+  id        BigInt                      @id(map: "vector_test_pkey") @default(autoincrement())
+  content   String?
+  embedding pgvector.Vector(length: 3)?
+
+  @@map("vector_test")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model Conversation {
+  id        String    @id
+  title     String?
+  caseId    Int
+  userId    Int
+
+  createdAt DateTime  @default(now())
+  updatedAt TimestamptzTemporal
+
+  case      Cases     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user      Users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@index([caseId, userId])
+  @@index([updatedAt])
+}
+
+model Message {
+  id             String       @id
+  conversationId String
+  role           MessageRole
+  content        String       
+
+  // Optional: evidence references, entities, graph findings, etc.
+  metadata       Json?
+
+  createdAt      DateTime     @default(now())
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}

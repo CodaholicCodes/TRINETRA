@@ -1,0 +1,9 @@
+WITNESS STATEMENT — FICTIONAL TEST DATA
+Case: FIR/2026/TEST-001
+
+Witness: Sita Das
+Date: 12 September 2026
+
+The witness states that she saw Rahul Verma speaking with Amit Das near Central Market.
+She does not know either person personally.
+This statement is fictional and is provided only for software testing.

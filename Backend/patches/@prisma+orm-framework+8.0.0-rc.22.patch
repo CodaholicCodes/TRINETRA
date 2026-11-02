@@ -1,0 +1,14 @@
+diff --git a/node_modules/@prisma/orm-framework/dist/framework-copies-DeDyytAc-CK9tduQ6.mjs b/node_modules/@prisma/orm-framework/dist/framework-copies-DeDyytAc-CK9tduQ6.mjs
+index 696192d..bbd337e 100644
+--- a/node_modules/@prisma/orm-framework/dist/framework-copies-DeDyytAc-CK9tduQ6.mjs
++++ b/node_modules/@prisma/orm-framework/dist/framework-copies-DeDyytAc-CK9tduQ6.mjs
+@@ -87,7 +87,8 @@ function loadedFrameworkCopies() {
+ 	const byFolder = /* @__PURE__ */ new Map();
+ 	for (const url of urls) {
+ 		const copy = copyOf(url);
+-		if (!byFolder.has(copy.folder)) byFolder.set(copy.folder, copy);
++		const folderKey = globalThis.process?.platform === "win32" ? copy.folder.toLowerCase() : copy.folder;
++		if (!byFolder.has(folderKey)) byFolder.set(folderKey, copy);
+ 	}
+ 	return [...byFolder.values()];
+ }
