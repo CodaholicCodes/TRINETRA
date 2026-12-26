@@ -17,8 +17,8 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "INTELLI·TRACE — Criminal Intelligence & Investigation System",
-  description: "Secure criminal intelligence analysis, forensic evidence processing and network linkage platform",
+  title: "TRINETRA — Criminal Intelligence Workspace",
+  description: "A unified workspace for investigations, evidence, entities, and criminal intelligence.",
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${mono.variable} h-full dark antialiased`}
     >
-      <body className="h-full bg-[#0B1120] text-[#F8FAFC] font-sans overflow-hidden">
+      <body className="h-full bg-background text-foreground font-sans overflow-hidden">
         <ClerkProvider>
           <AppShellWrapper>{children}</AppShellWrapper>
         </ClerkProvider>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   LayoutDashboard,
   FolderOpen,
@@ -120,11 +121,11 @@ function NavGroupItem({ item }: { item: NavItem }) {
         }`}
       >
         {isActive && (
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#3B82F6] rounded-r" />
+          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[#C39A52] rounded-r" />
         )}
         <item.icon
           className={`h-4 w-4 shrink-0 ${
-            isActive ? "text-[#3B82F6]" : "text-[#64748b] group-hover:text-[#94A3B8]"
+            isActive ? "text-[#C39A52]" : "text-[#64748b] group-hover:text-[#94A3B8]"
           }`}
         />
         <span className="flex-1">{item.label}</span>
@@ -147,7 +148,7 @@ function NavGroupItem({ item }: { item: NavItem }) {
       >
         <item.icon
           className={`h-4 w-4 shrink-0 ${
-            isActive ? "text-[#3B82F6]" : "text-[#64748b] group-hover:text-[#94A3B8]"
+            isActive ? "text-[#C39A52]" : "text-[#64748b] group-hover:text-[#94A3B8]"
           }`}
         />
         <span className="flex-1 text-left">{item.label}</span>
@@ -184,20 +185,18 @@ function NavGroupItem({ item }: { item: NavItem }) {
 
 export default function Sidebar() {
   return (
-    <aside className="flex h-screen w-[230px] shrink-0 flex-col border-r border-[#263244] bg-[#0d1526] overflow-hidden select-none">
-      <div className="flex items-center gap-2.5 border-b border-[#263244] px-4 py-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#1d4ed8]">
-          <Shield className="h-4 w-4 text-white" />
-        </div>
+    <aside className="flex h-screen w-[230px] shrink-0 flex-col border-r border-[#26352c] bg-[#101713] overflow-hidden select-none">
+      <Link href="/" className="flex items-center gap-2.5 border-b border-[#26352c] px-4 py-3.5">
+        <Image src="/trinetra-eye.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" />
         <div className="min-w-0">
-          <p className="text-[13px] font-bold tracking-tight text-[#F8FAFC] leading-none">
-            INTELLI<span className="text-[#3B82F6]">·</span>TRACE
+          <p className="text-[13px] font-bold tracking-[0.13em] text-[#F4F1E8] leading-none">
+            TRINETRA
           </p>
-          <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-[#64748b] mt-1 leading-none truncate">
-            Criminal Intelligence System
+          <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-[#8F988D] mt-1 leading-none truncate">
+            Criminal Intelligence
           </p>
         </div>
-      </div>
+      </Link>
 
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
         {NAV.map((group, gi) => (
@@ -216,7 +215,7 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-[#263244] px-4 py-3 bg-[#090f1d]">
+      <div className="border-t border-[#26352c] px-4 py-3 bg-[#0c120f]">
         <div className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E] animate-pulse" />
           <span className="text-[10px] font-mono text-[#22C55E] font-semibold">

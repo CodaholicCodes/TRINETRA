@@ -41,33 +41,66 @@
 }
 
 :root {
-  --background: #090E1A;
-  --foreground: #F8FAFC;
-  --card: #0F172A;
-  --card-foreground: #F8FAFC;
-  --popover: #0F172A;
-  --popover-foreground: #F8FAFC;
-  --primary: #2563EB;
-  --primary-foreground: #ffffff;
-  --secondary: #162032;
-  --secondary-foreground: #94A3B8;
-  --muted: #131C2E;
-  --muted-foreground: #64748B;
-  --accent: #1E293B;
-  --accent-foreground: #F8FAFC;
+  --background: #0b100e;
+  --foreground: #f4f1e8;
+  --card: #151c17;
+  --card-foreground: #f4f1e8;
+  --popover: #151c17;
+  --popover-foreground: #f4f1e8;
+  --primary: #c39a52;
+  --primary-foreground: #17150f;
+  --secondary: #202923;
+  --secondary-foreground: #b8b9af;
+  --muted: #18211b;
+  --muted-foreground: #858a80;
+  --accent: #293229;
+  --accent-foreground: #f4f1e8;
   --destructive: #DC2626;
-  --border: #1E2D42;
-  --input: #131C2E;
-  --ring: #3B82F6;
+  --border: #29362d;
+  --input: #18211b;
+  --ring: #d2ac64;
   --radius: 0.5rem;
-  --sidebar: #0A0F1D;
-  --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #2563EB;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #131C2E;
-  --sidebar-accent-foreground: #94A3B8;
-  --sidebar-border: #1E2D42;
-  --sidebar-ring: #3B82F6;
+  --sidebar: #101713;
+  --sidebar-foreground: #f4f1e8;
+  --sidebar-primary: #c39a52;
+  --sidebar-primary-foreground: #17150f;
+  --sidebar-accent: #18211b;
+  --sidebar-accent-foreground: #b8b9af;
+  --sidebar-border: #29362d;
+  --sidebar-ring: #d2ac64;
+}
+
+[class~="bg-[#090E1A]"],
+[class~="bg-[#0B1120]"] {
+  background-color: #0b100e;
+}
+
+[class~="bg-[#0d1526]"],
+[class~="bg-[#0A0F1D]"] {
+  background-color: #101713;
+}
+
+[class~="bg-[#0F172A]"],
+[class~="bg-[#111827]"] {
+  background-color: #151c17;
+}
+
+[class~="bg-[#131C2E]"],
+[class~="bg-[#172033]"] {
+  background-color: #202923;
+}
+
+[class~="border-[#1E2D42]"],
+[class~="border-[#263244]"] {
+  border-color: #29362d;
+}
+
+[class~="border-[#3B82F6]"] {
+  border-color: #c39a52;
+}
+
+[class~="text-[#3B82F6]"] {
+  color: #d2ac64;
 }
 
 @layer base {
@@ -75,13 +108,13 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-[#090E1A] text-[#F8FAFC];
+    @apply bg-background text-foreground;
     font-feature-settings: "liga" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-image: 
-      radial-gradient(circle at 50% 0%, rgba(30, 64, 175, 0.12) 0%, transparent 60%),
-      radial-gradient(circle at 100% 100%, rgba(15, 23, 42, 0.8) 0%, transparent 50%),
+      radial-gradient(circle at 50% 0%, rgba(166, 127, 59, 0.1) 0%, transparent 60%),
+      radial-gradient(circle at 100% 100%, rgba(16, 29, 21, 0.7) 0%, transparent 50%),
       linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
@@ -95,7 +128,7 @@
 /* ── Realistic 3D Investigation Utilities ── */
 .tactical-grid {
   background-image: 
-    radial-gradient(circle at 50% 30%, rgba(37, 99, 235, 0.08) 0%, transparent 70%),
+    radial-gradient(circle at 50% 30%, rgba(195, 154, 82, 0.08) 0%, transparent 70%),
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 40px 40px, 40px 40px;
@@ -130,7 +163,65 @@
 }
 
 .blue-glow {
-  box-shadow: 0 0 25px -4px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 0 25px -4px rgba(195, 154, 82, 0.25);
+}
+
+[class~="text-blue-300"],
+[class~="text-blue-400"],
+[class~="text-blue-500"],
+[class~="text-sky-300"],
+[class~="text-sky-400"],
+[class~="text-sky-500"] {
+  color: #d2ac64;
+}
+
+[class~="bg-blue-500"],
+[class~="bg-blue-600"],
+[class~="bg-blue-700"],
+[class~="bg-sky-500"],
+[class~="bg-sky-600"],
+[class~="bg-sky-700"] {
+  background-color: #b88940;
+}
+
+[class~="bg-blue-950/60"],
+[class~="bg-blue-950/70"],
+[class~="bg-sky-950/60"],
+[class~="bg-sky-950/70"] {
+  background-color: rgb(195 154 82 / 0.12);
+}
+
+[class~="border-blue-500"],
+[class~="border-blue-500/50"],
+[class~="border-blue-700/70"],
+[class~="border-blue-800/60"],
+[class~="border-blue-800/70"],
+[class~="border-sky-500"],
+[class~="border-sky-500/50"],
+[class~="border-sky-700/70"],
+[class~="border-sky-800/60"] {
+  border-color: rgb(195 154 82 / 0.5);
+}
+
+[class~="hover:bg-blue-500"]:hover,
+[class~="hover:bg-blue-600"]:hover,
+[class~="hover:bg-blue-700"]:hover,
+[class~="hover:bg-sky-500"]:hover,
+[class~="hover:bg-sky-600"]:hover,
+[class~="hover:bg-sky-700"]:hover {
+  background-color: #d2ac64;
+}
+
+[class~="hover:text-blue-300"]:hover,
+[class~="hover:text-blue-400"]:hover,
+[class~="hover:text-sky-300"]:hover,
+[class~="hover:text-sky-400"]:hover {
+  color: #e3bf77;
+}
+
+[class~="focus:border-blue-500"]:focus,
+[class~="focus:border-sky-500"]:focus {
+  border-color: #d2ac64;
 }
 
 ::-webkit-scrollbar {

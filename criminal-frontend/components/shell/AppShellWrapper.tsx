@@ -21,11 +21,11 @@ export default function AppShellWrapper({
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#0B1120] text-[#F8FAFC]">
+    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <TopBar />
-        <main className="flex-1 overflow-y-auto bg-[#0B1120]">
+        <main className="flex-1 overflow-y-auto bg-background">
           {children}
         </main>
       </div>
