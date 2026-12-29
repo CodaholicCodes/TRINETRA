@@ -64,11 +64,12 @@ const PRESET_LEGAL_SECTIONS = [
 ];
 
 export default function CreateCaseModal({ isOpen, onClose, onCaseCreated }: CreateCaseModalProps) {
-  const currentYear = new Date().getFullYear();
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-
-  const [caseNumber] = useState(`CIB-${currentYear}-CR-${randomSuffix}`);
-  const [firNumber, setFirNumber] = useState(`FIR-${Math.floor(100 + Math.random() * 900)}/${currentYear} Special Cell`);
+  const [caseNumber] = useState(
+    () => `CIB-${new Date().getFullYear()}-CR-${Math.floor(1000 + Math.random() * 9000)}`
+  );
+  const [firNumber, setFirNumber] = useState(
+    () => `FIR-${Math.floor(100 + Math.random() * 900)}/${new Date().getFullYear()} Special Cell`
+  );
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<CaseRecord["category"]>("Financial Fraud");
   const [threatLevel, setThreatLevel] = useState<CaseRecord["threatLevel"]>("High");

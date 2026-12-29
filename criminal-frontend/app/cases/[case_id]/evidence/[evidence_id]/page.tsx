@@ -213,7 +213,7 @@ All activities corroborated with Call Detail Records (CDR) from Tower Sector 44.
 
   const highlightLine = (line: string) => {
     // Regex for known entities
-    const entityTokens = [
+    const entityTokens: { text: string; type: DetectedEntity['type'] }[] = [
       { text: 'VIKRAM MALHOTRA', type: 'PERSON' },
       { text: 'TARIQ HUSSAIN', type: 'PERSON' },
       { text: 'KABIR MEHRA', type: 'PERSON' },
@@ -247,7 +247,7 @@ All activities corroborated with Call Detail Records (CDR) from Tower Sector 44.
                 key={ent.text + idx}
                 onClick={() => setActiveEntityFilter(ent.text)}
                 className={`cursor-pointer px-1 py-0.5 mx-0.5 rounded border text-[11px] font-semibold transition-all ${getEntityStyle(
-                  ent.type as any
+                  ent.type
                 )} ${activeEntityFilter === ent.text ? 'ring-2 ring-white' : ''}`}
                 title={`${ent.type}: ${ent.text} (Click to inspect)`}
               >

@@ -28,7 +28,7 @@ export async function syncEvidence(evidence: any) {
         );
 
         if (result.records.length === 0) {
-            throw new Error(`Case ${evidence.case_id} is missing from Neo4j; evidence ${evidence.id} was not linked`);
+            throw new Error(`Case ${evidence.caseId} is missing from Neo4j; evidence ${evidence.id} was not linked`);
         }
 
         console.log(`Synced evidence: ${evidence.fileName}`);

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -18,13 +18,15 @@ function SearchContent() {
   const initialQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(initialQuery);
   const [isSearched, setIsSearched] = useState(Boolean(initialQuery));
+  const [prevInitialQuery, setPrevInitialQuery] = useState(initialQuery);
 
-  useEffect(() => {
+  if (initialQuery !== prevInitialQuery) {
+    setPrevInitialQuery(initialQuery);
     if (initialQuery) {
       setQuery(initialQuery);
       setIsSearched(true);
     }
-  }, [initialQuery]);
+  }
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

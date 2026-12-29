@@ -129,19 +129,34 @@ export default function EvidenceUploadPage() {
   }, [caseId]);
 
   // ── fetch evidence list ──
-  const fetchEvidence = useCallback(() => {
+  const fetchEvidence = useCallback(async () => {
     if (!caseId) return;
     setListLoading(true);
+    try {
+      const r = await fetch(`http://localhost:3001/api/get-evidence/${caseId}`);
+      const d = await r.json();
+      if (Array.isArray(d.evidence)) setEvidence(d.evidence);
+    } catch {
+      // ignore fetch errors
+    } finally {
+      setListLoading(false);
+    }
+  }, [caseId]);
+
+  useEffect(() => {
+    if (!caseId) return;
+    let isCancelled = false;
     fetch(`http://localhost:3001/api/get-evidence/${caseId}`)
       .then(r => r.json())
       .then(d => {
-        if (Array.isArray(d.evidence)) setEvidence(d.evidence);
+        if (!isCancelled && Array.isArray(d.evidence)) setEvidence(d.evidence);
       })
       .catch(() => null)
-      .finally(() => setListLoading(false));
+      .finally(() => {
+        if (!isCancelled) setListLoading(false);
+      });
+    return () => { isCancelled = true; };
   }, [caseId]);
-
-  useEffect(() => { fetchEvidence(); }, [fetchEvidence]);
 
   // ── drag handlers ──
   const onDragOver = (e: React.DragEvent) => { e.preventDefault(); setDragging(true); };

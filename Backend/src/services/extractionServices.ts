@@ -11,6 +11,7 @@ import { generateEmbeddings } from "../utils/generateEmbeddings.ts";
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const UPLOADS_DIR = path.resolve(__dir, '..', '..', 'uploads');
+const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || 'http://ai-service:8000').replace(/\/+$/, '');
 
 function urlToLocalPath(fileUrl: string): string {
     const value = (fileUrl || '').trim();
@@ -152,7 +153,7 @@ async function extractPDFText(localPath: string): Promise<string> {
 async function extractCSVText(localPath: string): Promise<FinancialCSVRecord[]> {
     const filePath = path.resolve(localPath);
     const response = await axios.post<{ records: FinancialCSVRecord[]; error?: string }>(
-        'http://localhost:8000/extract-csv',
+        `${AI_SERVICE_URL}/extract-csv`,
         { path: filePath },
         { timeout: 60000 }
     );
@@ -351,7 +352,7 @@ export async function modelExtraction(evidence_id: number, extractedText: string
     for (const [index, batch] of batches.entries()) {
         console.log(`[extraction] Processing batch ${index + 1}/${batches.length}`);
         const response = await axios.post(
-            'http://localhost:8000/extract-ner/re',
+            `${AI_SERVICE_URL}/extract-ner/re`,
             { text: batch, extractedText: batch },
             { timeout: 120000 }
         );

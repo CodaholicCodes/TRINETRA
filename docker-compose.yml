@@ -1,0 +1,38 @@
+services:
+  backend:
+    image: criminal-backend:latest
+    env_file:
+      - ./.env
+
+    ports:
+      - "3001:3001"
+
+  ai-service:
+    build:
+      context: ./backend-2
+      dockerfile: Dockerfile
+    image: criminal-analysis:latest
+    ports:
+      - "8000:8000"
+
+  postgres:
+    image: postgres:17
+    environment:
+      -  POSTGRES_USER=postgres
+      -  POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      -  POSTGRES_DB=trinetra
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  
+ 
+  neo4j:
+    image: neo4j:5
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+
+volumes:
+    postgres_data:      

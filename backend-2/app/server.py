@@ -6,8 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from gliner2.joint_ie import JointIEEngine
 
-
-from services.qa_extractor import  split_into_chunks
+from services.qa_extractor import split_into_chunks
 # ============================================================
 # GLiNER2.5 Joint Information Extraction
 # ============================================================
@@ -279,13 +278,19 @@ class TextToEmbed(BaseModel):
 def embed_text(payload : TextToEmbed):
     
     try:
-        if not payload.extractedText:
+        if not payload.extractedText or not payload.extractedText.strip():
             return {
                 "error": "No text provided for embedding",
                 "embeddings": [],
                 "chunks": []
             }
         chunks=split_into_chunks(payload.extractedText)
+        if not chunks:
+            return {
+                "error": "No chunks could be created from the provided text",
+                "embeddings": [],
+                "chunks": []
+            }
         batch=ollama.embed(model="nomic-embed-text",input=chunks)
         embeddings=batch['embeddings']
         chunk_embeddings=[]

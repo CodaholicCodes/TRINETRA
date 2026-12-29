@@ -1,31 +1,40 @@
 import axios from "axios";
 import { neo4jDriver } from "../config/neo4j.ts";
 
+const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || "http://localhost:8000").replace(/\/+$/, "");
+
 export async function graphAnalysis(question: string, caseId: number) {
+    const session = neo4jDriver.session();
     try {
-       const response = await axios.post(
-                  'http://localhost:8000/extract-ner/re',
-                  { text: question, extractedText: question },
-                  { timeout: 120000 }
+        const response = await axios.post(
+            `${AI_SERVICE_URL}/extract-ner/re`,
+            { text: question, extractedText: question },
+            { timeout: 120000 }
         );
-        
-        const extractedData = response.data.extracted_entities_relations;
+
+        const extractedData = response.data?.extracted_entities_relations;
         console.log('Extracted Entities and Relationships:', extractedData);
+        const entities = Array.isArray(extractedData?.entities) ? extractedData.entities : [];
         const matchingEntities = [];
-        const session= neo4jDriver.session();
-        for (const entity of extractedData.entities) {
+
+        for (const entity of entities) {
+            const entityText = String(entity?.text ?? "").trim();
+            const entityType = String(entity?.type ?? "").trim();
+            if (!entityText || !entityType) continue;
+
             const result = await session.run(`
-                MATCH (e:Entity)
+                MATCH (c:Case {caseId: $caseId})-[:HAS_EVIDENCE]->(:Evidence)-[:MENTIONS]->(e:Entity)
                 WHERE toLower(trim(e.text)) = toLower(trim($entityText))
                 AND e.type = $entityType
-                RETURN
+                RETURN DISTINCT
                     e.entityId AS entityId,
                     e.text AS text,
                     e.type AS type,
                     e.confidence AS confidence`,
                 {
-                    entityText: entity.text.toLowerCase().trim(),
-                    entityType: entity.type
+                    caseId,
+                    entityText: entityText.toLowerCase(),
+                    entityType
                 }
             );
             if (result.records.length > 0) {
@@ -42,11 +51,14 @@ export async function graphAnalysis(question: string, caseId: number) {
         const relationships_involved = [];
         for (const entity of matchingEntities) {
             const result = await session.run(`
+            MATCH (c:Case {caseId: $caseId})-[:HAS_EVIDENCE]->(ev:Evidence)
+            WITH collect(ev.evidenceId) AS caseEvidenceIds
             MATCH (e:Entity)
             WHERE e.entityId IN $entityIds
-            
+
             OPTIONAL MATCH (e)-[r]-(connected:Entity)
-            
+            WHERE r.evidenceId IN caseEvidenceIds
+
             RETURN
                 e.entityId AS entityId,
                 e.text AS entity,
@@ -55,6 +67,7 @@ export async function graphAnalysis(question: string, caseId: number) {
                 connected.entityId AS connectedEntityId,
                 connected.text AS connectedEntity,
                 connected.type AS connectedEntityType`, {
+                caseId,
                 entityIds: [entity.entityId]
             });
             const relations = result.records.map(record => {
@@ -70,9 +83,11 @@ export async function graphAnalysis(question: string, caseId: number) {
             });
             relationships_involved.push(...relations);
         }
-   return relationships_involved;
+        return relationships_involved;
     } catch (err) {
         console.error('Error during graph analysis:', err);
         throw err;
-}
+    } finally {
+        await session.close();
+    }
 }

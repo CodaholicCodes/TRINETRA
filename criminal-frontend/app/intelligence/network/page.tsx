@@ -68,21 +68,16 @@ function NetworkGraphContent() {
 
   const [nodes, setNodes] = useState<GraphNode[]>(initialNodes);
   const [links] = useState<GraphLink[]>(initialLinks);
-  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(() =>
+    highlightEntityName
+      ? initialNodes.find((n) => n.label.toLowerCase() === highlightEntityName.toLowerCase()) ?? null
+      : null
+  );
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [filterType, setFilterType] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState(highlightEntityName || '');
   const svgRef = useRef<SVGSVGElement | null>(null);
-
-  useEffect(() => {
-    if (highlightEntityName) {
-      const match = nodes.find((n) => n.label.toLowerCase() === highlightEntityName.toLowerCase());
-      if (match) {
-        setSelectedNode(match);
-      }
-    }
-  }, [highlightEntityName, nodes]);
 
   // Handle Dragging
   const handleMouseDown = (nodeId: string) => {

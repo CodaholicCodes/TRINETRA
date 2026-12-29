@@ -83,7 +83,7 @@ const SAMPLE_TIMELINE: TimelineEvent[] = [
   },
 ];
 
-const CATEGORY_COLORS: Record<string, { badge: string; icon: any }> = {
+const CATEGORY_COLORS: Record<string, { badge: string; icon: React.ComponentType<{ className?: string; size?: number }> }> = {
   Communication: { badge: "text-amber-400 bg-amber-950/60 border-amber-800/60", icon: Phone },
   "Financial Activity": { badge: "text-cyan-400 bg-cyan-950/60 border-cyan-800/60", icon: DollarSign },
   Evidence: { badge: "text-blue-400 bg-blue-950/60 border-blue-800/60", icon: FileText },

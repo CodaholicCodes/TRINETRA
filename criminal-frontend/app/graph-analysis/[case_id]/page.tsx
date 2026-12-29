@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useMemo, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import cytoscape, { Core, EventObject } from "cytoscape";
+import cytoscape, { type Core, type EdgeSingular, type EventObject, type LayoutOptions, type NodeSingular } from "cytoscape";
 import {
   Network,
   Search,
@@ -297,9 +297,6 @@ export default function CaseGraphAnalysisPage() {
     }
 
     let isMounted = true;
-    setLoading(true);
-    setSelectedNode(null);
-    setSelectedEdge(null);
 
     const loadData = async () => {
       try {
@@ -328,9 +325,11 @@ export default function CaseGraphAnalysisPage() {
         const graphRes = await fetch(`http://localhost:3001/api/graph-analysis/${caseId}/graph`);
         if (graphRes.ok) {
           const graphData = await graphRes.json();
-          const nodes: GraphNodeData[] = (graphData.nodes || []).map((n: any) => n.data || n);
-          const edges: GraphEdgeData[] = (graphData.edges || []).map((e: any) => e.data || e);
+          const nodes: GraphNodeData[] = (graphData.nodes || []).map((n: { data?: GraphNodeData } & GraphNodeData) => n.data || n);
+          const edges: GraphEdgeData[] = (graphData.edges || []).map((e: { data?: GraphEdgeData } & GraphEdgeData) => e.data || e);
           if (isMounted) {
+            setSelectedNode(null);
+            setSelectedEdge(null);
             setRawNodes(nodes);
             setRawEdges(edges);
           }
@@ -396,7 +395,7 @@ export default function CaseGraphAnalysisPage() {
   // ------------------------------------------------------------
   const applyLayout = useCallback(
     (cyInstance: Core, layoutName: string) => {
-      let layoutOptions: any = { name: layoutName, animate: true, animationDuration: 650 };
+      let layoutOptions: LayoutOptions = { name: layoutName, animate: true, animationDuration: 650 } as LayoutOptions;
 
       if (layoutName === "cose") {
         layoutOptions = {
@@ -426,7 +425,7 @@ export default function CaseGraphAnalysisPage() {
           animationDuration: 650,
           fit: true,
           padding: 50,
-          concentric: (node: any) => node.degree(),
+          concentric: (node: NodeSingular) => node.degree(false),
           levelWidth: () => 2,
           spacingFactor: 1.5,
         };
@@ -546,7 +545,7 @@ export default function CaseGraphAnalysisPage() {
             "text-max-width": "108px",
             "text-background-color": "#111A21",
             "text-background-opacity": 0.9,
-            "text-background-padding": 3 as any,
+            "text-background-padding": "3px",
             "text-background-shape": "roundrectangle",
             "text-border-color": "#8B744B",
             "text-border-width": 0.6,
@@ -588,7 +587,7 @@ export default function CaseGraphAnalysisPage() {
             "font-weight": 600,
             "text-background-color": "#111A21",
             "text-background-opacity": 0.95,
-            "text-background-padding": 3 as any,
+            "text-background-padding": "3px",
             "text-background-shape": "roundrectangle",
             "text-border-color": "#8B744B",
             "text-border-width": 1,
@@ -646,7 +645,7 @@ export default function CaseGraphAnalysisPage() {
         evidenceId?: number | null;
       }[] = [];
 
-      node.connectedEdges().forEach((edge: any) => {
+      node.connectedEdges().forEach((edge: EdgeSingular) => {
         const edgeData: GraphEdgeData = edge.data("rawEdge");
         const otherNode = edge.source().id() === node.id() ? edge.target() : edge.source();
         const otherRaw: GraphNodeData = otherNode.data("rawNode");
@@ -707,7 +706,7 @@ export default function CaseGraphAnalysisPage() {
       return;
     }
 
-    const matchedNodes = cy.nodes().filter((n: any) => {
+    const matchedNodes = cy.nodes().filter((n: NodeSingular) => {
       const label = (n.data("label") || "").toLowerCase();
       const id = String(n.data("id") || "").toLowerCase();
       const type = (n.data("type") || "").toLowerCase();

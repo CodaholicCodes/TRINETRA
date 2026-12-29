@@ -226,41 +226,52 @@ export default function CaseDetailPage() {
 
   useEffect(() => {
     if (!caseId) return;
-    setLoading(true);
-    setError(null);
+    let isCancelled = false;
 
-    // 1. Fetch Case Record
-    fetch(`http://localhost:3001/api/get-case/${caseId}`)
-      .then((res) => {
+    const loadCaseWorkspace = async () => {
+      try {
+        const res = await fetch(`http://localhost:3001/api/get-case/${caseId}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}: Case not found`);
-        return res.json();
-      })
-      .then((data) => {
-        // Backend returns { case: caseRecord } or caseRecord
+        const data = await res.json();
         const rec = data.case || data;
         if (!rec || !rec.id) {
           throw new Error('Case record not found in system.');
         }
-        setCaseData(rec);
+        if (!isCancelled) {
+          setCaseData(rec);
+          setError(null);
+        }
         if (typeof window !== 'undefined') {
           localStorage.setItem('active_investigation_case_id', String(caseId));
         }
-      })
-      .catch((err) => setError(err.message || 'Failed to load case'))
-      .finally(() => setLoading(false));
+      } catch (err) {
+        if (!isCancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load case');
+        }
+      } finally {
+        if (!isCancelled) setLoading(false);
+      }
+    };
 
-    // 2. Fetch Attached Evidence
-    fetch(`http://localhost:3001/api/get-evidence/${caseId}`)
-      .then((res) => {
-        if (!res.ok) return { evidence: [] };
-        return res.json();
-      })
-      .then((data) => {
-        if (Array.isArray(data.evidence)) {
+    const loadEvidence = async () => {
+      try {
+        const res = await fetch(`http://localhost:3001/api/get-evidence/${caseId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!isCancelled && Array.isArray(data.evidence)) {
           setEvidences(data.evidence);
         }
-      })
-      .catch(() => null);
+      } catch {
+        // ignore evidence fetch error
+      }
+    };
+
+    loadCaseWorkspace();
+    loadEvidence();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [caseId]);
 
   // ── Loading ──────────────────────────────────────────────────────────────────

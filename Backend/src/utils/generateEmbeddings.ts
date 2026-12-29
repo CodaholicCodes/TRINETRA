@@ -1,5 +1,8 @@
 import axios from "axios";
 import { db } from "../prisma/db.ts";
+
+const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+
 interface ChunkEmbedding {
     chunk: string;
     embedding: number[];
@@ -9,7 +12,7 @@ export async function generateEmbeddings(extractedText: string, evidence_id: num
     try {
         if (!extractedText || !evidence_id || !case_id)
             throw new Error("Invalid data provided");
-        const response = await axios.post<ChunkEmbedding[]>(`http://127.0.0.1:8000/embed-text`, {
+        const response = await axios.post<ChunkEmbedding[]>(`${AI_SERVICE_URL}/embed-text`, {
             extractedText
         });
         const chunk_embeddings = response.data;

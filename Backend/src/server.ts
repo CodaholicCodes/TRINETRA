@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response } from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import multer from 'multer';
@@ -14,6 +15,8 @@ import { graphAnalysis } from './utils/graphAnalysis.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
+const AI_SERVICE_URL = (process.env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
@@ -39,9 +42,12 @@ app.use((req, res, next) => {
 app.post('/create-user', async (req: Request, res: Response) => {
   try {
     console.log(req.body);
+    const { clerk_id, badge_no, ...rest } = req.body ?? {};
 
     const user = await db.orm.public.Users.create({
-      ...req.body,
+      ...rest,
+      clerkId: rest.clerkId ?? clerk_id,
+      badgeNo: rest.badgeNo ?? badge_no,
     });
     return res.status(200).json({ message: 'User created successfully', user });
   } catch (error) {
@@ -393,14 +399,22 @@ app.get('/api/graph-analysis/:case_id/graph', async (req: Request, res: Response
 
 
 app.post(`/ask-question`, async (req: Request, res: Response) => {
-  const {caseId,question} = req.body;
-  try {
+  const caseId = Number(req.body?.caseId);
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
 
+  if (Number.isNaN(caseId) || !question) {
+    return res.status(400).json({ error: 'Valid caseId and question are required' });
+  }
+
+  try {
     const extractedEntitiesAndRelationships = await graphAnalysis(question, caseId);
-    const response = await axios.post(`http://localhost:8000/embed-text`, {
+    const response = await axios.post(`${AI_SERVICE_URL}/embed-text`, {
       extractedText: question
-    }); 
-    const queryEmbedding = response.data[0]?.embedding;
+    });
+    const queryEmbedding = Array.isArray(response.data) ? response.data[0]?.embedding : undefined;
+    if (!Array.isArray(queryEmbedding) || queryEmbedding.length === 0) {
+      throw new Error('Embedding service returned an empty or invalid embedding');
+    }
     const vector = `[${queryEmbedding.join(",")}]`;
     
     const query = db.raw.sql`
@@ -428,11 +442,12 @@ app.post(`/ask-question`, async (req: Request, res: Response) => {
     })
     .build();
 
-  const results = await db.query(query);
-    const answer = await generateResponseOllama(question, results,extractedEntitiesAndRelationships);
+    const results = await db.query(query);
+    const answer = await generateResponseOllama(question, results, extractedEntitiesAndRelationships);
     return res.status(200).send({ "Response": answer });
   } catch (err) {
-    res.status(500).json({"error" : "unable to query",err})
+    console.error('Error handling /ask-question:', err);
+    return res.status(500).json({ error: 'unable to query', details: err instanceof Error ? err.message : String(err) });
   }
 })
 const DEFAULT_PORT = Number(process.env.PORT || 3001);

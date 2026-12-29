@@ -26,11 +26,13 @@ import { toast } from 'sonner';
 
 interface BackendUser {
   id?: number;
+  clerkId?: string;
   clerk_id?: string;
   name?: string | null;
   email?: string | null;
   role?: string | null;
   department?: string | null;
+  badgeNo?: string | null;
   badge_no?: string | null;
 }
 
@@ -41,38 +43,37 @@ export default function OfficerProfilePage() {
   const [department, setDepartment] = useState('');
   const [badgeNo, setBadgeNo] = useState('');
   const [dbUser, setDbUser] = useState<BackendUser | null>(null);
-  const [fetching, setFetching] = useState(true);
+  const [fetching, setFetching] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
-    if (!user) {
-      setFetching(false);
-      return;
-    }
+    if (!user) return;
+    let isCancelled = false;
 
     async function loadBackendUser() {
+      setFetching(true);
       try {
-        setFetching(true);
         const res = await fetch(`http://localhost:3001/api/get-user/${user?.id}`);
-        if (res.ok) {
+        if (res.ok && !isCancelled) {
           const data = await res.json();
           if (data.user) {
             setDbUser(data.user);
             setRole(data.user.role || '');
             setDepartment(data.user.department || '');
-            setBadgeNo(data.user.badge_no || '');
+            setBadgeNo(data.user.badgeNo ?? data.user.badge_no ?? '');
             setIsSaved(true);
           }
         }
       } catch (err) {
         console.error('Error fetching officer record:', err);
       } finally {
-        setFetching(false);
+        if (!isCancelled) setFetching(false);
       }
     }
 
     loadBackendUser();
+    return () => { isCancelled = true; };
   }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -87,12 +88,12 @@ export default function OfficerProfilePage() {
     setSubmitting(true);
     try {
       const payload = {
-        clerk_id: user.id,
+        clerkId: user.id,
         name: user.fullName || user.username || 'Investigator',
         email: user.primaryEmailAddress?.emailAddress || '',
         role: role.trim(),
         department: department.trim(),
-        badge_no: badgeNo.trim(),
+        badgeNo: badgeNo.trim(),
       };
 
       const res = await fetch('http://localhost:3001/create-user', {

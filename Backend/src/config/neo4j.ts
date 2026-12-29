@@ -3,11 +3,12 @@ import { fileURLToPath } from "node:url";
 import neo4j from "neo4j-driver";
 
 dotenv.config({
-    path: fileURLToPath(new URL("../.env", import.meta.url))
+        path: fileURLToPath(new URL("../../.env", import.meta.url))
+   
 });
 
 const URI = process.env.NEO4J_URI!;
-const USER = process.env.NEO4J_USERNAME!;
+const USER = (process.env.NEO4J_USERNAME ?? process.env.NEO4J_USER)!;
 const PASSWORD = process.env.NEO4J_PASSWORD!;
 
 export const neo4jDriver = neo4j.driver(

@@ -366,7 +366,7 @@ export default function DashboardPage() {
                                                 {renderStatusBadge(c.status)}
                                             </td>
                                             <td className="px-4 py-3 text-[#94A3B8] text-xs">
-                                                {(c as any).createdAt ? new Date((c as any).createdAt).toLocaleDateString() : "Just now"}
+                                                {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "Just now"}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <button 
